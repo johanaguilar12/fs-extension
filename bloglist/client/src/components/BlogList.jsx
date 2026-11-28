@@ -9,9 +9,11 @@ import {
   TableRow,
   Paper
 } from '@mui/material'
+import { useBlogs } from '../stores/blogStore'
 
-const BlogList = ({ blogs }) => {
-  const sortedBlogs = [...blogs].sort((a, b) => b.likes - a.likes)
+const BlogList = () => {
+  const blogs = useBlogs()
+  const sortedBlogs = blogs.toSorted((a, b) => b.likes - a.likes)
 
   return (
     <div>

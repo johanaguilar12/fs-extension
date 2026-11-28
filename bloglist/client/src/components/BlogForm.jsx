@@ -1,26 +1,31 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Paper, Typography, TextField, Button, Stack } from '@mui/material'
+import { useBlogActions } from '../stores/blogStore'
+import { useNotificationActions } from '../stores/notificationStore'
 
-const BlogForm = ({ createBlog }) => {
+const BlogForm = () => {
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
   const [url, setUrl] = useState('')
+  const { createBlog } = useBlogActions()
+  const { notify } = useNotificationActions()
   const navigate = useNavigate()
 
   const addBlog = async event => {
     event.preventDefault()
-    const created = await createBlog({
-      title,
-      author,
-      url
-    })
-
-    if (created !== false) {
+    try {
+      const returnedBlog = await createBlog({ title, author, url })
+      notify(
+        `a new blog ${returnedBlog.title} by ${returnedBlog.author} added`,
+        'success'
+      )
       setTitle('')
       setAuthor('')
       setUrl('')
       navigate('/')
+    } catch (error) {
+      notify(error.response?.data?.error || 'failed to create blog', 'error')
     }
   }
 

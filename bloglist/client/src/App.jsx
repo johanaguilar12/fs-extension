@@ -11,23 +11,19 @@ import NotFound from './components/NotFound'
 import blogService from './services/blogs'
 import loginService from './services/login'
 import { useNotificationActions } from './stores/notificationStore'
+import { useBlogs, useBlogsLoaded, useBlogActions } from './stores/blogStore'
 
 const App = () => {
-  const [blogs, setBlogs] = useState([])
-  const [blogsLoaded, setBlogsLoaded] = useState(false)
+  const blogs = useBlogs()
+  const blogsLoaded = useBlogsLoaded()
+  const { initializeBlogs } = useBlogActions()
   const [user, setUser] = useState(null)
   const { notify } = useNotificationActions()
   const navigate = useNavigate()
 
   useEffect(() => {
-    const fetchBlogs = async () => {
-      const initialBlogs = await blogService.getAll()
-      setBlogs(initialBlogs)
-      setBlogsLoaded(true)
-    }
-
-    fetchBlogs()
-  }, [])
+    initializeBlogs()
+  }, [initializeBlogs])
 
   useEffect(() => {
     const loggedUserJSON = window.localStorage.getItem('loggedBlogappUser')
@@ -57,55 +53,6 @@ const App = () => {
     blogService.setToken(null)
     setUser(null)
     navigate('/')
-  }
-
-  const addBlog = async blogObject => {
-    try {
-      const returnedBlog = await blogService.create(blogObject)
-      setBlogs(blogs.concat(returnedBlog))
-      notify(
-        `a new blog ${returnedBlog.title} by ${returnedBlog.author} added`,
-        'success'
-      )
-      return true
-    } catch (error) {
-      notify(error.response?.data?.error || 'failed to create blog', 'error')
-      return false
-    }
-  }
-
-  const handleLike = async blog => {
-    try {
-      const updatedBlogData = {
-        user: blog.user?.id || blog.user,
-        likes: blog.likes + 1,
-        author: blog.author,
-        title: blog.title,
-        url: blog.url
-      }
-
-      const returnedBlog = await blogService.update(blog.id, updatedBlogData)
-      const blogWithUser =
-        returnedBlog.user && typeof returnedBlog.user === 'object'
-          ? returnedBlog
-          : { ...returnedBlog, user: blog.user }
-
-      setBlogs(blogs.map(b => (b.id !== blog.id ? b : blogWithUser)))
-    } catch (error) {
-      notify(error.response?.data?.error || 'failed to update blog', 'error')
-    }
-  }
-
-  const handleRemove = async blog => {
-    try {
-      await blogService.remove(blog.id)
-      setBlogs(blogs.filter(b => b.id !== blog.id))
-      notify(`Removed blog ${blog.title} by ${blog.author}`, 'success')
-      return true
-    } catch (error) {
-      notify(error.response?.data?.error || 'failed to remove blog', 'error')
-      return false
-    }
   }
 
   const match = useMatch('/blogs/:id')
@@ -156,7 +103,7 @@ const App = () => {
 
       <ErrorBoundary>
         <Routes>
-          <Route path="/" element={<BlogList blogs={blogs} />} />
+          <Route path="/" element={<BlogList />} />
           <Route
             path="/blogs/:id"
             element={
@@ -164,20 +111,14 @@ const App = () => {
                 blog={matchedBlog}
                 blogsLoaded={blogsLoaded}
                 user={user}
-                handleLike={handleLike}
-                handleRemove={handleRemove}
+                handleLike={() => {}}
+                handleRemove={() => false}
               />
             }
           />
           <Route
             path="/create"
-            element={
-              user ? (
-                <BlogForm createBlog={addBlog} />
-              ) : (
-                <Navigate replace to="/login" />
-              )
-            }
+            element={user ? <BlogForm /> : <Navigate replace to="/login" />}
           />
           <Route
             path="/login"
