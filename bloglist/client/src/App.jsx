@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { Routes, Route, Link, Navigate, useMatch, useNavigate } from 'react-router-dom'
 import { Container, AppBar, Toolbar, Button, Typography, Box } from '@mui/material'
 import Blog from './components/Blog'
@@ -10,26 +10,14 @@ import ErrorBoundary from './components/ErrorBoundary'
 import NotFound from './components/NotFound'
 import blogService from './services/blogs'
 import loginService from './services/login'
+import { useNotificationActions } from './stores/notificationStore'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
   const [blogsLoaded, setBlogsLoaded] = useState(false)
   const [user, setUser] = useState(null)
-  const [notification, setNotification] = useState(null)
-  const notificationTimeoutRef = useRef(null)
+  const { notify } = useNotificationActions()
   const navigate = useNavigate()
-
-  const notify = (message, type = 'success') => {
-    if (notificationTimeoutRef.current) {
-      clearTimeout(notificationTimeoutRef.current)
-    }
-
-    setNotification({ message, type })
-    notificationTimeoutRef.current = setTimeout(() => {
-      setNotification(null)
-      notificationTimeoutRef.current = null
-    }, 5000)
-  }
 
   useEffect(() => {
     const fetchBlogs = async () => {
@@ -164,7 +152,7 @@ const App = () => {
         </Toolbar>
       </AppBar>
 
-      <Notification notification={notification} />
+      <Notification />
 
       <ErrorBoundary>
         <Routes>
