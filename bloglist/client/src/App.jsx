@@ -8,6 +8,7 @@ import LoginForm from './components/LoginForm'
 import Notification from './components/Notification'
 import ErrorBoundary from './components/ErrorBoundary'
 import NotFound from './components/NotFound'
+import UsersList from './components/UsersList'
 import { useBlogActions } from './stores/blogStore'
 import { useUser, useUserActions } from './stores/userStore'
 
@@ -43,6 +44,9 @@ const App = () => {
           <Button color="inherit" component={Link} to="/" sx={navButtonStyle}>
             blogs
           </Button>
+          <Button color="inherit" component={Link} to="/users" sx={navButtonStyle}>
+            users
+          </Button>
           {user && (
             <Button color="inherit" component={Link} to="/create" sx={navButtonStyle}>
               new blog
@@ -77,6 +81,7 @@ const App = () => {
         <Routes>
           <Route path="/" element={<BlogList />} />
           <Route path="/blogs/:id" element={<Blog />} />
+          <Route path="/users" element={<UsersList />} />
           <Route
             path="/create"
             element={user ? <BlogForm /> : <Navigate replace to="/login" />}
