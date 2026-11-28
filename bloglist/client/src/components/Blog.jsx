@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   Card,
@@ -8,7 +9,8 @@ import {
   Link,
   Chip,
   Stack,
-  Divider
+  Divider,
+  TextField
 } from '@mui/material'
 import NotFound from './NotFound'
 import { useBlogs, useBlogsLoaded, useBlogActions } from '../stores/blogStore'
@@ -16,12 +18,13 @@ import { useNotificationActions } from '../stores/notificationStore'
 import { useUser } from '../stores/userStore'
 
 const Blog = () => {
+  const [comment, setComment] = useState('')
   const user = useUser()
   const { id } = useParams()
   const navigate = useNavigate()
   const blogs = useBlogs()
   const blogsLoaded = useBlogsLoaded()
-  const { likeBlog, deleteBlog } = useBlogActions()
+  const { likeBlog, deleteBlog, commentBlog } = useBlogActions()
   const { notify } = useNotificationActions()
 
   if (!blogsLoaded) {
@@ -60,6 +63,20 @@ const Blog = () => {
     }
   }
 
+  const onAddComment = async event => {
+    event.preventDefault()
+    if (!comment.trim()) {
+      return
+    }
+
+    try {
+      await commentBlog(blog.id, comment)
+      setComment('')
+    } catch (error) {
+      notify(error.response?.data?.error || 'failed to add comment', 'error')
+    }
+  }
+
   const comments = blog.comments || []
 
   return (
@@ -88,35 +105,56 @@ const Blog = () => {
           </Typography>
         </Stack>
 
+        {isAuthenticated && (
+          <CardActions sx={{ px: 0, pt: 2, pb: 0, gap: 1 }}>
+            <Button variant="contained" size="small" onClick={onLikeClick}>
+              like
+            </Button>
+            {isCreator && (
+              <Button
+                variant="outlined"
+                color="error"
+                size="small"
+                onClick={onRemoveClick}
+              >
+                remove
+              </Button>
+            )}
+          </CardActions>
+        )}
+
         <Divider sx={{ my: 2 }} />
 
         <Typography variant="h6" component="h3" gutterBottom>
           comments
         </Typography>
+
+        <form onSubmit={onAddComment}>
+          <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+            <TextField
+              label="comment"
+              size="small"
+              value={comment}
+              onChange={({ target }) => setComment(target.value)}
+              fullWidth
+            />
+            <Button
+              type="submit"
+              variant="contained"
+              size="small"
+              sx={{ whiteSpace: 'nowrap' }}
+            >
+              add comment
+            </Button>
+          </Stack>
+        </form>
+
         <ul>
-          {comments.map((comment, index) => (
-            <li key={`${blog.id}-comment-${index}`}>{comment}</li>
+          {comments.map((item, index) => (
+            <li key={`${blog.id}-comment-${index}`}>{item}</li>
           ))}
         </ul>
       </CardContent>
-
-      {isAuthenticated && (
-        <CardActions sx={{ px: 2, pb: 2, gap: 1 }}>
-          <Button variant="contained" size="small" onClick={onLikeClick}>
-            like
-          </Button>
-          {isCreator && (
-            <Button
-              variant="outlined"
-              color="error"
-              size="small"
-              onClick={onRemoveClick}
-            >
-              remove
-            </Button>
-          )}
-        </CardActions>
-      )}
     </Card>
   )
 }
