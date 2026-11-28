@@ -53,10 +53,7 @@ const App = () => {
   const handleLogin = async credentials => {
     try {
       const loggedUser = await loginService.login(credentials)
-      window.localStorage.setItem(
-        'loggedBlogappUser',
-        JSON.stringify(loggedUser)
-      )
+      window.localStorage.setItem('loggedBlogappUser', JSON.stringify(loggedUser))
       blogService.setToken(loggedUser.token)
       setUser(loggedUser)
       notify(`Welcome ${loggedUser.name}`, 'success')
@@ -78,7 +75,10 @@ const App = () => {
     try {
       const returnedBlog = await blogService.create(blogObject)
       setBlogs(blogs.concat(returnedBlog))
-      notify(`a new blog ${returnedBlog.title} by ${returnedBlog.author} added`, 'success')
+      notify(
+        `a new blog ${returnedBlog.title} by ${returnedBlog.author} added`,
+        'success'
+      )
       return true
     } catch (error) {
       notify(error.response?.data?.error || 'failed to create blog', 'error')
@@ -97,9 +97,10 @@ const App = () => {
       }
 
       const returnedBlog = await blogService.update(blog.id, updatedBlogData)
-      const blogWithUser = returnedBlog.user && typeof returnedBlog.user === 'object'
-        ? returnedBlog
-        : { ...returnedBlog, user: blog.user }
+      const blogWithUser =
+        returnedBlog.user && typeof returnedBlog.user === 'object'
+          ? returnedBlog
+          : { ...returnedBlog, user: blog.user }
 
       setBlogs(blogs.map(b => (b.id !== blog.id ? b : blogWithUser)))
     } catch (error) {
@@ -120,9 +121,7 @@ const App = () => {
   }
 
   const match = useMatch('/blogs/:id')
-  const matchedBlog = match
-    ? blogs.find(b => b.id === match.params.id)
-    : null
+  const matchedBlog = match ? blogs.find(b => b.id === match.params.id) : null
 
   const navButtonStyle = {
     '&:hover': {
@@ -143,27 +142,25 @@ const App = () => {
             </Button>
           )}
           <Box sx={{ flexGrow: 1 }} />
-          {user
-            ? (
-              <>
-                <Typography variant="body2" sx={{ mr: 2 }}>
-                  {user.name} logged in
-                </Typography>
-                <Button
-                  color="inherit"
-                  variant="outlined"
-                  size="small"
-                  onClick={handleLogout}
-                >
-                  logout
-                </Button>
-              </>
-            )
-            : (
-              <Button color="inherit" component={Link} to="/login" sx={navButtonStyle}>
-                login
+          {user ? (
+            <>
+              <Typography variant="body2" sx={{ mr: 2 }}>
+                {user.name} logged in
+              </Typography>
+              <Button
+                color="inherit"
+                variant="outlined"
+                size="small"
+                onClick={handleLogout}
+              >
+                logout
               </Button>
-            )}
+            </>
+          ) : (
+            <Button color="inherit" component={Link} to="/login" sx={navButtonStyle}>
+              login
+            </Button>
+          )}
         </Toolbar>
       </AppBar>
 
@@ -186,11 +183,19 @@ const App = () => {
           />
           <Route
             path="/create"
-            element={user ? <BlogForm createBlog={addBlog} /> : <Navigate replace to="/login" />}
+            element={
+              user ? (
+                <BlogForm createBlog={addBlog} />
+              ) : (
+                <Navigate replace to="/login" />
+              )
+            }
           />
           <Route
             path="/login"
-            element={user ? <Navigate replace to="/" /> : <LoginForm onLogin={handleLogin} />}
+            element={
+              user ? <Navigate replace to="/" /> : <LoginForm onLogin={handleLogin} />
+            }
           />
           <Route path="*" element={<NotFound />} />
         </Routes>

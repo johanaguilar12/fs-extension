@@ -67,11 +67,7 @@ const Blog = ({ blog, blogsLoaded, user, handleLike, handleRemove }) => {
 
       {isAuthenticated && (
         <CardActions sx={{ px: 2, pb: 2, gap: 1 }}>
-          <Button
-            variant="contained"
-            size="small"
-            onClick={() => handleLike(blog)}
-          >
+          <Button variant="contained" size="small" onClick={() => handleLike(blog)}>
             like
           </Button>
           {isCreator && (

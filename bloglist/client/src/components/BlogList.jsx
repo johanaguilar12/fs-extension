@@ -31,9 +31,7 @@ const BlogList = ({ blogs }) => {
             {sortedBlogs.map(blog => (
               <TableRow key={blog.id} hover className="blog">
                 <TableCell className="blog-summary">
-                  <Link to={`/blogs/${blog.id}`}>
-                    {blog.title}
-                  </Link>
+                  <Link to={`/blogs/${blog.id}`}>{blog.title}</Link>
                 </TableCell>
                 <TableCell>{blog.author}</TableCell>
                 <TableCell align="right">{blog.likes}</TableCell>

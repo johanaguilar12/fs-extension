@@ -21,7 +21,8 @@ class ErrorBoundary extends React.Component {
         <Paper elevation={2} sx={{ p: 3, mt: 3 }}>
           <Alert severity="error">
             <AlertTitle>Something went wrong</AlertTitle>
-            {this.state.error?.message || 'An unexpected error occurred while rendering this view.'}
+            {this.state.error?.message ||
+              'An unexpected error occurred while rendering this view.'}
           </Alert>
         </Paper>
       )
