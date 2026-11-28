@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import NotFound from './NotFound'
 import {
   Card,
   CardContent,
@@ -19,11 +20,7 @@ const Blog = ({ blog, blogsLoaded, user, handleLike, handleRemove }) => {
   }
 
   if (!blog) {
-    return (
-      <Typography variant="h6" sx={{ mt: 3 }}>
-        Blog not found
-      </Typography>
-    )
+    return <NotFound />
   }
 
   const isAuthenticated = Boolean(user)

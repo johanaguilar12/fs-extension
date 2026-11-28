@@ -7,6 +7,7 @@ import BlogForm from './components/BlogForm'
 import LoginForm from './components/LoginForm'
 import Notification from './components/Notification'
 import ErrorBoundary from './components/ErrorBoundary'
+import NotFound from './components/NotFound'
 import blogService from './services/blogs'
 import loginService from './services/login'
 
@@ -191,6 +192,7 @@ const App = () => {
             path="/login"
             element={user ? <Navigate replace to="/" /> : <LoginForm onLogin={handleLogin} />}
           />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </ErrorBoundary>
     </Container>
