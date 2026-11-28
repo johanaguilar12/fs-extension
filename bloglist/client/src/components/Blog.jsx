@@ -60,6 +60,8 @@ const Blog = () => {
     }
   }
 
+  const comments = blog.comments || []
+
   return (
     <Card elevation={3} sx={{ mt: 3, maxWidth: 680 }} className="blog-detail">
       <CardContent>
@@ -85,6 +87,17 @@ const Blog = () => {
             added by {blog.user.name}
           </Typography>
         </Stack>
+
+        <Divider sx={{ my: 2 }} />
+
+        <Typography variant="h6" component="h3" gutterBottom>
+          comments
+        </Typography>
+        <ul>
+          {comments.map((comment, index) => (
+            <li key={`${blog.id}-comment-${index}`}>{comment}</li>
+          ))}
+        </ul>
       </CardContent>
 
       {isAuthenticated && (
