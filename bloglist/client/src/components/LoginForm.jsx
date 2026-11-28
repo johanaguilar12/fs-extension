@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Paper, Typography, TextField, Button, Stack } from '@mui/material'
 import { useUserActions } from '../stores/userStore'
 import { useNotificationActions } from '../stores/notificationStore'
@@ -9,7 +8,6 @@ const LoginForm = () => {
   const [password, setPassword] = useState('')
   const { loginUser } = useUserActions()
   const { notify } = useNotificationActions()
-  const navigate = useNavigate()
 
   const handleSubmit = async event => {
     event.preventDefault()
@@ -18,7 +16,6 @@ const LoginForm = () => {
       notify(`Welcome ${loggedUser.name}`, 'success')
       setUsername('')
       setPassword('')
-      navigate('/')
     } catch {
       notify('wrong username or password', 'error')
     }

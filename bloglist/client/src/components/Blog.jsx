@@ -10,7 +10,11 @@ import {
   Chip,
   Stack,
   Divider,
-  TextField
+  TextField,
+  List,
+  ListItem,
+  ListItemText,
+  Paper
 } from '@mui/material'
 import NotFound from './NotFound'
 import { useBlogs, useBlogsLoaded, useBlogActions } from '../stores/blogStore'
@@ -123,10 +127,10 @@ const Blog = () => {
           </CardActions>
         )}
 
-        <Divider sx={{ my: 2 }} />
+        <Divider sx={{ my: 2.5 }} />
 
         <Typography variant="h6" component="h3" gutterBottom>
-          comments
+          Comments
         </Typography>
 
         <form onSubmit={onAddComment}>
@@ -149,11 +153,25 @@ const Blog = () => {
           </Stack>
         </form>
 
-        <ul>
-          {comments.map((item, index) => (
-            <li key={`${blog.id}-comment-${index}`}>{item}</li>
-          ))}
-        </ul>
+        {comments.length === 0 ? (
+          <Typography variant="body2" color="text.secondary">
+            No comments yet. Be the first to comment!
+          </Typography>
+        ) : (
+          <Paper variant="outlined" sx={{ px: 2 }}>
+            <List dense disablePadding>
+              {comments.map((item, index) => (
+                <ListItem
+                  key={`${blog.id}-comment-${index}`}
+                  divider={index < comments.length - 1}
+                  sx={{ px: 0 }}
+                >
+                  <ListItemText primary={item} />
+                </ListItem>
+              ))}
+            </List>
+          </Paper>
+        )}
       </CardContent>
     </Card>
   )
