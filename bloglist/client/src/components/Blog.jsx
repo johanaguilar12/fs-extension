@@ -1,5 +1,4 @@
-import { useNavigate } from 'react-router-dom'
-import NotFound from './NotFound'
+import { useParams, useNavigate } from 'react-router-dom'
 import {
   Card,
   CardContent,
@@ -11,13 +10,23 @@ import {
   Stack,
   Divider
 } from '@mui/material'
+import NotFound from './NotFound'
+import { useBlogs, useBlogsLoaded, useBlogActions } from '../stores/blogStore'
+import { useNotificationActions } from '../stores/notificationStore'
 
-const Blog = ({ blog, blogsLoaded, user, handleLike, handleRemove }) => {
+const Blog = ({ user }) => {
+  const { id } = useParams()
   const navigate = useNavigate()
+  const blogs = useBlogs()
+  const blogsLoaded = useBlogsLoaded()
+  const { likeBlog, deleteBlog } = useBlogActions()
+  const { notify } = useNotificationActions()
 
   if (!blogsLoaded) {
     return null
   }
+
+  const blog = blogs.find(b => b.id === id)
 
   if (!blog) {
     return <NotFound />
@@ -26,15 +35,26 @@ const Blog = ({ blog, blogsLoaded, user, handleLike, handleRemove }) => {
   const isAuthenticated = Boolean(user)
   const isCreator = Boolean(user && blog.user.username === user.username)
 
+  const onLikeClick = async () => {
+    try {
+      await likeBlog(blog)
+    } catch (error) {
+      notify(error.response?.data?.error || 'failed to update blog', 'error')
+    }
+  }
+
   const onRemoveClick = async () => {
     const confirmed = window.confirm(`Remove blog ${blog.title} by ${blog.author}`)
     if (!confirmed) {
       return
     }
 
-    const removed = await handleRemove(blog)
-    if (removed !== false) {
+    try {
+      await deleteBlog(blog.id)
+      notify(`Removed blog ${blog.title} by ${blog.author}`, 'success')
       navigate('/')
+    } catch (error) {
+      notify(error.response?.data?.error || 'failed to remove blog', 'error')
     }
   }
 
@@ -67,7 +87,7 @@ const Blog = ({ blog, blogsLoaded, user, handleLike, handleRemove }) => {
 
       {isAuthenticated && (
         <CardActions sx={{ px: 2, pb: 2, gap: 1 }}>
-          <Button variant="contained" size="small" onClick={() => handleLike(blog)}>
+          <Button variant="contained" size="small" onClick={onLikeClick}>
             like
           </Button>
           {isCreator && (

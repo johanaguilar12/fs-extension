@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Routes, Route, Link, Navigate, useMatch, useNavigate } from 'react-router-dom'
+import { Routes, Route, Link, Navigate, useNavigate } from 'react-router-dom'
 import { Container, AppBar, Toolbar, Button, Typography, Box } from '@mui/material'
 import Blog from './components/Blog'
 import BlogList from './components/BlogList'
@@ -11,11 +11,9 @@ import NotFound from './components/NotFound'
 import blogService from './services/blogs'
 import loginService from './services/login'
 import { useNotificationActions } from './stores/notificationStore'
-import { useBlogs, useBlogsLoaded, useBlogActions } from './stores/blogStore'
+import { useBlogActions } from './stores/blogStore'
 
 const App = () => {
-  const blogs = useBlogs()
-  const blogsLoaded = useBlogsLoaded()
   const { initializeBlogs } = useBlogActions()
   const [user, setUser] = useState(null)
   const { notify } = useNotificationActions()
@@ -54,9 +52,6 @@ const App = () => {
     setUser(null)
     navigate('/')
   }
-
-  const match = useMatch('/blogs/:id')
-  const matchedBlog = match ? blogs.find(b => b.id === match.params.id) : null
 
   const navButtonStyle = {
     '&:hover': {
@@ -104,18 +99,7 @@ const App = () => {
       <ErrorBoundary>
         <Routes>
           <Route path="/" element={<BlogList />} />
-          <Route
-            path="/blogs/:id"
-            element={
-              <Blog
-                blog={matchedBlog}
-                blogsLoaded={blogsLoaded}
-                user={user}
-                handleLike={() => {}}
-                handleRemove={() => false}
-              />
-            }
-          />
+          <Route path="/blogs/:id" element={<Blog user={user} />} />
           <Route
             path="/create"
             element={user ? <BlogForm /> : <Navigate replace to="/login" />}
