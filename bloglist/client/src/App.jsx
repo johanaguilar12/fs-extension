@@ -9,6 +9,7 @@ import Notification from './components/Notification'
 import ErrorBoundary from './components/ErrorBoundary'
 import NotFound from './components/NotFound'
 import UsersList from './components/UsersList'
+import User from './components/User'
 import { useBlogActions } from './stores/blogStore'
 import { useUser, useUserActions } from './stores/userStore'
 
@@ -82,6 +83,7 @@ const App = () => {
           <Route path="/" element={<BlogList />} />
           <Route path="/blogs/:id" element={<Blog />} />
           <Route path="/users" element={<UsersList />} />
+          <Route path="/users/:id" element={<User />} />
           <Route
             path="/create"
             element={user ? <BlogForm /> : <Navigate replace to="/login" />}

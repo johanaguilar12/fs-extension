@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import {
   Typography,
   Table,
@@ -35,7 +36,9 @@ const UsersList = () => {
           <TableBody>
             {users.map(user => (
               <TableRow key={user.id} hover>
-                <TableCell>{user.name}</TableCell>
+                <TableCell>
+                  <Link to={`/users/${user.id}`}>{user.name}</Link>
+                </TableCell>
                 <TableCell align="right">{user.blogs.length}</TableCell>
               </TableRow>
             ))}
