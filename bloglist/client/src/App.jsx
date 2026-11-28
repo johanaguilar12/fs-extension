@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import { Routes, Route, Link, Navigate, useNavigate } from 'react-router-dom'
 import { Container, AppBar, Toolbar, Button, Typography, Box } from '@mui/material'
 import Blog from './components/Blog'
@@ -8,15 +8,13 @@ import LoginForm from './components/LoginForm'
 import Notification from './components/Notification'
 import ErrorBoundary from './components/ErrorBoundary'
 import NotFound from './components/NotFound'
-import blogService from './services/blogs'
-import loginService from './services/login'
-import { useNotificationActions } from './stores/notificationStore'
 import { useBlogActions } from './stores/blogStore'
+import { useUser, useUserActions } from './stores/userStore'
 
 const App = () => {
+  const user = useUser()
   const { initializeBlogs } = useBlogActions()
-  const [user, setUser] = useState(null)
-  const { notify } = useNotificationActions()
+  const { initializeUser, logoutUser } = useUserActions()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -24,32 +22,11 @@ const App = () => {
   }, [initializeBlogs])
 
   useEffect(() => {
-    const loggedUserJSON = window.localStorage.getItem('loggedBlogappUser')
-    if (loggedUserJSON) {
-      const loggedUser = JSON.parse(loggedUserJSON)
-      setUser(loggedUser)
-      blogService.setToken(loggedUser.token)
-    }
-  }, [])
-
-  const handleLogin = async credentials => {
-    try {
-      const loggedUser = await loginService.login(credentials)
-      window.localStorage.setItem('loggedBlogappUser', JSON.stringify(loggedUser))
-      blogService.setToken(loggedUser.token)
-      setUser(loggedUser)
-      notify(`Welcome ${loggedUser.name}`, 'success')
-      return true
-    } catch {
-      notify('wrong username or password', 'error')
-      return false
-    }
-  }
+    initializeUser()
+  }, [initializeUser])
 
   const handleLogout = () => {
-    window.localStorage.removeItem('loggedBlogappUser')
-    blogService.setToken(null)
-    setUser(null)
+    logoutUser()
     navigate('/')
   }
 
@@ -99,16 +76,14 @@ const App = () => {
       <ErrorBoundary>
         <Routes>
           <Route path="/" element={<BlogList />} />
-          <Route path="/blogs/:id" element={<Blog user={user} />} />
+          <Route path="/blogs/:id" element={<Blog />} />
           <Route
             path="/create"
             element={user ? <BlogForm /> : <Navigate replace to="/login" />}
           />
           <Route
             path="/login"
-            element={
-              user ? <Navigate replace to="/" /> : <LoginForm onLogin={handleLogin} />
-            }
+            element={user ? <Navigate replace to="/" /> : <LoginForm />}
           />
           <Route path="*" element={<NotFound />} />
         </Routes>

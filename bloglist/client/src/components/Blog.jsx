@@ -13,8 +13,10 @@ import {
 import NotFound from './NotFound'
 import { useBlogs, useBlogsLoaded, useBlogActions } from '../stores/blogStore'
 import { useNotificationActions } from '../stores/notificationStore'
+import { useUser } from '../stores/userStore'
 
-const Blog = ({ user }) => {
+const Blog = () => {
+  const user = useUser()
   const { id } = useParams()
   const navigate = useNavigate()
   const blogs = useBlogs()
