@@ -11,15 +11,23 @@ import {
   Divider
 } from '@mui/material'
 
-const Blog = ({ blog, user, handleLike, handleRemove }) => {
+const Blog = ({ blog, blogsLoaded, user, handleLike, handleRemove }) => {
   const navigate = useNavigate()
 
-  if (!blog) {
+  if (!blogsLoaded) {
     return null
   }
 
+  if (!blog) {
+    return (
+      <Typography variant="h6" sx={{ mt: 3 }}>
+        Blog not found
+      </Typography>
+    )
+  }
+
   const isAuthenticated = Boolean(user)
-  const isCreator = Boolean(user && blog.user && blog.user.username === user.username)
+  const isCreator = Boolean(user && blog.user.username === user.username)
 
   const onRemoveClick = async () => {
     const confirmed = window.confirm(`Remove blog ${blog.title} by ${blog.author}`)
@@ -54,11 +62,9 @@ const Blog = ({ blog, user, handleLike, handleRemove }) => {
             <Chip label={`${blog.likes} likes`} color="primary" variant="outlined" />
           </div>
 
-          {blog.user?.name && (
-            <Typography variant="body2" color="text.secondary">
-              added by {blog.user.name}
-            </Typography>
-          )}
+          <Typography variant="body2" color="text.secondary">
+            added by {blog.user.name}
+          </Typography>
         </Stack>
       </CardContent>
 

@@ -6,11 +6,13 @@ import BlogList from './components/BlogList'
 import BlogForm from './components/BlogForm'
 import LoginForm from './components/LoginForm'
 import Notification from './components/Notification'
+import ErrorBoundary from './components/ErrorBoundary'
 import blogService from './services/blogs'
 import loginService from './services/login'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
+  const [blogsLoaded, setBlogsLoaded] = useState(false)
   const [user, setUser] = useState(null)
   const [notification, setNotification] = useState(null)
   const notificationTimeoutRef = useRef(null)
@@ -32,6 +34,7 @@ const App = () => {
     const fetchBlogs = async () => {
       const initialBlogs = await blogService.getAll()
       setBlogs(initialBlogs)
+      setBlogsLoaded(true)
     }
 
     fetchBlogs()
@@ -165,28 +168,31 @@ const App = () => {
 
       <Notification notification={notification} />
 
-      <Routes>
-        <Route path="/" element={<BlogList blogs={blogs} />} />
-        <Route
-          path="/blogs/:id"
-          element={
-            <Blog
-              blog={matchedBlog}
-              user={user}
-              handleLike={handleLike}
-              handleRemove={handleRemove}
-            />
-          }
-        />
-        <Route
-          path="/create"
-          element={user ? <BlogForm createBlog={addBlog} /> : <Navigate replace to="/login" />}
-        />
-        <Route
-          path="/login"
-          element={user ? <Navigate replace to="/" /> : <LoginForm onLogin={handleLogin} />}
-        />
-      </Routes>
+      <ErrorBoundary>
+        <Routes>
+          <Route path="/" element={<BlogList blogs={blogs} />} />
+          <Route
+            path="/blogs/:id"
+            element={
+              <Blog
+                blog={matchedBlog}
+                blogsLoaded={blogsLoaded}
+                user={user}
+                handleLike={handleLike}
+                handleRemove={handleRemove}
+              />
+            }
+          />
+          <Route
+            path="/create"
+            element={user ? <BlogForm createBlog={addBlog} /> : <Navigate replace to="/login" />}
+          />
+          <Route
+            path="/login"
+            element={user ? <Navigate replace to="/" /> : <LoginForm onLogin={handleLogin} />}
+          />
+        </Routes>
+      </ErrorBoundary>
     </Container>
   )
 }
